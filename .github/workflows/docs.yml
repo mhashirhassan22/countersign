@@ -33,7 +33,7 @@ jobs:
         run: pnpm install --frozen-lockfile --dir docs
       - name: Build
         run: pnpm --dir docs build
-      - uses: actions/upload-pages-artifact@v3
+      - uses: actions/upload-pages-artifact@v5
         if: github.event_name != 'pull_request' && !github.event.repository.private
         with:
           path: docs/.vitepress/dist
