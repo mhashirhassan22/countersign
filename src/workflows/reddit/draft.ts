@@ -100,8 +100,8 @@ registerWorkflow('reddit_draft', async (ctx) => {
     if (l1.verdict === 'pass') {
       await ctx.once('draft-row', async () => {
         await deps.db.query(
-          `insert into reddit_drafts (business_id, reddit_thread_id, ticket_id, artifact_id, status, mentions_product, tagged_url)
-           values ($1, $2, $3, $4, 'drafted', $5, $6)`,
+          `insert into reddit_drafts (business_id, reddit_thread_id, ticket_id, artifact_id, status, mentions_product, tagged_url, created_at)
+           values ($1, $2, $3, $4, 'drafted', $5, $6, $7)`,
           [
             business.id,
             thread.id,
@@ -109,6 +109,7 @@ registerWorkflow('reddit_draft', async (ctx) => {
             artifact.id,
             draft.mentions_product,
             tagged || null,
+            deps.clock(),
           ],
         );
         return true;
