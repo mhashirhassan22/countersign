@@ -118,9 +118,10 @@ export async function invokeSeat(
 export async function seatFailure(ws: Workspace, r: SeatResult): Promise<string | null> {
   if (r.timedOut) return 'the seat timed out';
   if (r.exitCode !== 0) return `the seat exited with code ${r.exitCode}`;
-  const blocked = /^RESULT: blocked(.*)$/m.exec(r.output);
+  const blocked = /^RESULT: blocked(.*)$/m.exec(r.completionText);
   if (blocked) return `the seat reported blocked:${blocked[1]}`;
-  if (!/^RESULT: done\s*$/m.test(r.output)) return 'the seat output has no RESULT: done line';
+  if (!/^RESULT: done\s*$/m.test(r.completionText))
+    return 'the seat output has no RESULT: done line';
   const status = await ws.git(['status', '--porcelain'], ws.worktree);
   if (!status.trim()) return 'the seat made no change';
   return null;

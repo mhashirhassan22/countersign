@@ -4,6 +4,7 @@ import { restrictedEnv, runProc } from '../harness/proc.js';
 export interface SeatResult {
   exitCode: number;
   output: string;
+  completionText: string;
   wallSeconds: number;
   tokensIn: number;
   tokensOut: number;
@@ -11,22 +12,33 @@ export interface SeatResult {
   timedOut: boolean;
 }
 
-/** Token counts from the last usage record in a seat's JSON Lines output, or 0. */
-export function lastUsage(output: string): { in: number; out: number } {
-  let found = { in: 0, out: 0 };
+/** Decode terminal messages separately from diagnostics and token accounting. */
+function readSeatOutput(output: string, claudeStream: boolean) {
+  let usage = { in: 0, out: 0 };
+  let completionText = claudeStream ? '' : output;
   for (const line of output.split('\n')) {
     const t = line.trim();
     if (!t.startsWith('{')) continue;
-    let v: unknown;
+    let event: Record<string, unknown>;
     try {
-      v = JSON.parse(t);
+      event = JSON.parse(t);
     } catch {
       continue;
     }
-    const u = findUsage(v);
-    if (u) found = u;
+    usage = findUsage(event) ?? usage;
+    if (claudeStream && event.type === 'result') {
+      completionText =
+        event.subtype === 'success' && event.is_error === false && typeof event.result === 'string'
+          ? event.result
+          : '';
+    }
   }
-  return found;
+  return { usage, completionText };
+}
+
+/** Token counts from the last usage record, or zero for an unmetered seat. */
+export function lastUsage(output: string): { in: number; out: number } {
+  return readSeatOutput(output, false).usage;
 }
 
 function findUsage(v: unknown, depth = 0): { in: number; out: number } | null {
@@ -72,11 +84,19 @@ export async function runSeat(
     input: input.prompt,
     timeoutSeconds: seat.timeout_seconds,
   });
-  const usage = lastUsage(r.output);
+  const claudeStream =
+    seat.vendor === 'anthropic' &&
+    rest.some(
+      (arg, i) =>
+        arg === '--output-format=stream-json' ||
+        (arg === '--output-format' && rest[i + 1] === 'stream-json'),
+    );
+  const { usage, completionText } = readSeatOutput(r.output, claudeStream);
   const lower = r.output.toLowerCase();
   return {
     exitCode: r.code,
     output: r.output,
+    completionText,
     wallSeconds: Math.round(r.ms / 1000),
     tokensIn: usage.in,
     tokensOut: usage.out,

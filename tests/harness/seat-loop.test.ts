@@ -66,6 +66,31 @@ describe('seat loop and run lifecycle', () => {
     expect(log).toBe(`platform-engineer <engineer@platform.invalid>|${id}: Add HELLO.md`);
   });
 
+  it('accepts a changed worktree with a Claude stream-json completion', async () => {
+    s = await seatSetup();
+    s.setSeat(
+      [
+        '--patch',
+        writeFile(s.dir, 'hello.patch', HELLO_PATCH),
+        '--print',
+        JSON.stringify({
+          type: 'result',
+          subtype: 'success',
+          is_error: false,
+          result: 'RESULT: done',
+        }),
+        '--output-format',
+        'stream-json',
+      ],
+      { vendor: 'anthropic' },
+    );
+    await s.createTicket();
+    expect(await runOnce(s.deps, { business: 'demo', agent: 'engineer' })).toMatchObject({
+      status: 'succeeded',
+    });
+    expect(s.githost.prs).toHaveLength(1);
+  });
+
   it('a ticket with no front-matter block, seen three times', async () => {
     s = await seatSetup();
     const id = await s.createTicket({ body: 'Please add a hello file.' });
