@@ -26,13 +26,7 @@ const mockedRunProc = vi.mocked(runProc);
 
 // A worktree carrying a project hook. The hook would create .hook-ran if
 // project settings were loaded; the claude seat must never load them.
-const fixtureWorktree = join(
-  process.cwd(),
-  'tests',
-  'fixtures',
-  'seats',
-  'worktree',
-);
+const fixtureWorktree = join(process.cwd(), 'tests', 'fixtures', 'seats', 'worktree');
 
 describe('config/seats.yaml', () => {
   it('defines the claude seat', () => {
@@ -91,7 +85,7 @@ describe('runSeat claude argv', () => {
     expect(cmd).toBe('claude');
     // Exact order: --verbose is required with -p --output-format stream-json,
     // --setting-sources user keeps project and local hooks out, and the
-      // --allowedTools follows the --mcp-config JSON (there is no trailing '-' to insert before).
+    // --allowedTools follows the --mcp-config JSON (there is no trailing '-' to insert before).
     expect(args).toEqual([
       '-p',
       '--verbose',
@@ -142,18 +136,15 @@ describe('runSeat claude argv', () => {
     const [, , opts] = mockedRunProc.mock.calls[0] ?? [];
     expect(opts?.env?.CODEX_HOME).toBe('/codex');
     expect(opts?.env).not.toHaveProperty('CLAUDE_CONFIG_DIR');
-  });    
-    it('keeps the fixture worktree hook out of the run', async () => {
+  });
+  it('keeps the fixture worktree hook out of the run', async () => {
     // The fixture hook would create .hook-ran if project settings were
     // loaded. The argv above is the check that they are not: with
     // --setting-sources user the CLI never reads this file, so the hook
     // cannot fire. A live bake-off against the fixture is the end-to-end
     // confirmation; this test only proves the fixture is wired to fire.
     const settings = JSON.parse(
-      await readFile(
-        join(fixtureWorktree, '.claude', 'settings.json'),
-        'utf8',
-      ),
+      await readFile(join(fixtureWorktree, '.claude', 'settings.json'), 'utf8'),
     );
     expect(JSON.stringify(settings)).toContain('.hook-ran');
   });
