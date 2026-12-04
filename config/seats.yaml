@@ -28,3 +28,44 @@ codex:
     - 'mcp_servers.countersign.command="countersign"'
     - -c
     - 'mcp_servers.countersign.args=["mcp-stdio","--url","{tool_url}","--token","{tool_token}"]'
+
+# Checked against the Claude Code CLI reference for @anthropic-ai/claude-code 2.1.333.
+# The prompt is piped to stdin by the runner (print mode reads it; a trailing
+# '-' would be treated as another file for --mcp-config). --verbose is required
+# with -p --output-format stream-json. --effort takes the low/medium/high
+# effort straight from the escalation step, and --model pins the seat to Sonnet.
+# --strict-mcp-config keeps the seat on the countersign tool
+# endpoint below: without it a -p run also connects the MCP servers in the
+# worktree's .mcp.json, even in a folder never trusted. --setting-sources user
+# loads only the operator's user settings, so project and local hooks in the
+# worktree never run; the subscription login is unaffected (it lives in the
+# config directory, not in a setting source).
+claude:
+  vendor: anthropic
+  command:
+    - claude
+    - -p
+    - --verbose
+    - --output-format
+    - stream-json
+    - --model
+    - sonnet
+    - --effort
+    - '{effort}'
+    - --permission-mode
+    - acceptEdits
+    - --strict-mcp-config
+    - --setting-sources
+    - user
+  prompt_via: stdin
+  efforts: [low, medium, high]
+  cap_patterns: ['rate limit', 'usage limit', 'overloaded']
+  timeout_seconds: 3600
+  # the run's tool endpoint as an MCP server ({tool_url} and {tool_token} are replaced).
+  # Claude Code takes the MCP config as a JSON string (--mcp-config accepts files or
+  # strings, v2.1.221+), wired to the same stdio server as the codex seat.
+  mcp_args:
+    - --mcp-config
+    - '{"mcpServers":{"countersign":{"command":"countersign","args":["mcp-stdio","--url","{tool_url}","--token","{tool_token}"]}}}'
+    - --allowedTools
+    - mcp__countersign__find_utility,mcp__countersign__call_utility,mcp__countersign__note_candidate,mcp__countersign__ask,mcp__countersign__propose,mcp__countersign__spawn_batch,mcp__countersign__spawn_status
