@@ -80,6 +80,7 @@ export default withMermaid(
           text: 'Introduction',
           items: [
             { text: 'Getting started', link: '/getting-started' },
+            { text: 'Owner dashboard', link: '/guides/dashboard' },
             { text: 'Architecture', link: '/architecture' },
             { text: 'Countersign and Paperclip', link: '/comparison' },
           ],

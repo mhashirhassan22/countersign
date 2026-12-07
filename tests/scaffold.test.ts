@@ -40,6 +40,8 @@ describe('repository layout', () => {
       .split('\n')
       .filter((l) => l && !l.startsWith('#'));
     for (const l of lines) expect(l).toMatch(/^[A-Z0-9_]+=$/);
-    expect(lines.length).toBe(22);
+    expect(lines).toContain('DASHBOARD_TOKEN=');
+    expect(lines).toContain('DASHBOARD_PORT=');
+    expect(lines.length).toBe(24);
   });
 });

@@ -57,27 +57,14 @@ reviewers, publish gate and cost ledger with a simulated model:
 ```bash
 git clone https://github.com/mhashirhassan22/countersign.git
 cd countersign
-docker compose -f docker-compose.demo.yml run --rm demo
+docker compose -f docker-compose.demo.yml up --build dashboard
 ```
 
-```text
-→ Growth drafts a reply; every draft goes through L0 checks and an L1 review
-           written by            outcome
-  draft 1  haiku-5.5@low         L0 sub_rules: the subreddit does not allow links, and the reply contains one
-  draft 2  haiku-5.5@medium      L0 pass, L1 fail (gpt-6-luna): Generic advice that does not answer the question
-  draft 3  gpt-6.1-terra@medium  L0 pass, L1 pass (haiku-5.5)
+Open **http://127.0.0.1:4310** with the owner token printed at startup. Inspect
+the migration in **Approvals**, preview its diff, and decide whether the
+simulated publisher can merge it. **Team & budgets** shows which agent hit its ceiling.
 
-→ Engineer opened PR #1 and asks to merge
-  ✗ refused: missing_reviews:L0,L1,L3
-→ The review ladder runs … every level passes
-  ✓ executed: PR #1 merged, commit status set
-
-→ PR #2 changes a database migration
-  … awaiting_owner: a migration is tier 2 (hard to undo), so it waits for you
-
-→ You lower the Growth agent ceiling to $0.001
-  ✗ the next Growth call is refused before it reaches a provider: ceiling_reached
-```
+![Owner dashboard with a pending approval and a paused Growth agent](/dashboard.png)
 
 ## Who it is for
 

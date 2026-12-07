@@ -27,7 +27,7 @@ export function lazyDeps(): CliDeps {
   let db: Db | undefined;
   let cp: ControlPlane | undefined;
   let githost: GitHost | undefined;
-  const config = new Config(DEFAULT_CONFIG_DIR);
+  const config = new Config(process.env.COUNTERSIGN_CONFIG_DIR || DEFAULT_CONFIG_DIR);
   return {
     get db() {
       db ??= createPool();
@@ -41,7 +41,7 @@ export function lazyDeps(): CliDeps {
       githost ??= new GitHubHost(process.env.GITHUB_TOKEN_WORKER ?? '');
       return githost;
     },
-    dataDir: DEFAULT_DATA_DIR,
+    dataDir: process.env.COUNTERSIGN_DATA_DIR || DEFAULT_DATA_DIR,
     workerToken: process.env.GITHUB_TOKEN_WORKER || undefined,
     config,
     clock: systemClock,
