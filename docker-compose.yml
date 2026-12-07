@@ -1,6 +1,6 @@
 name: countersign
 
-# One server, one Compose network. No service port is published outside it.
+# One server, one Compose network. Only the owner dashboard is published, on loopback.
 # The bundled Postgres is reached through the standard libpq variables. Set DATABASE_URL in
 # .env to use another database instead.
 x-common-env: &common-env
@@ -39,6 +39,23 @@ services:
         condition: service_healthy
     environment:
       <<: *common-env
+
+  dashboard:
+    image: countersign:latest
+    restart: unless-stopped
+    command: ['countersign', 'dashboard']
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    ports:
+      - '127.0.0.1:${DASHBOARD_PORT:-4310}:4310'
+    environment:
+      <<: *common-env
+      DASHBOARD_HOST: 0.0.0.0
+      DASHBOARD_TOKEN: ${DASHBOARD_TOKEN:-}
+    volumes:
+      - ./data:/app/data
+      - ./config:/app/config:ro
 
   worker:
     image: countersign:latest

@@ -12,8 +12,14 @@ You need Docker with the Compose plugin.
 ```bash
 git clone https://github.com/mhashirhassan22/countersign.git
 cd countersign
-docker compose -f docker-compose.demo.yml run --rm demo
+docker compose -f docker-compose.demo.yml up --build dashboard
 ```
+
+Open **http://127.0.0.1:4310** with the temporary owner token printed at
+startup. Explore real tickets, reviews, spending and a pending decision in
+the disposable demo workspace. The model gateway and publisher use local
+test services. Press Ctrl+C to end the demo. For the terminal walkthrough,
+run `docker compose -f docker-compose.demo.yml run --rm demo`.
 
 The demo runs the real workflows, review ladder, publish gate and cost ledger on
 a throwaway database. Only the model provider and GitHub are simulated. You will
@@ -30,7 +36,7 @@ Without Docker, use Node.js 22 and any Postgres 16:
 
 ```bash
 corepack enable && pnpm install
-DATABASE_URL=postgres://postgres:postgres@localhost:5432/postgres pnpm countersign demo
+DATABASE_URL=postgres://postgres:postgres@localhost:5432/postgres pnpm countersign demo --dashboard
 ```
 
 ## 2. Run a real instance
@@ -51,6 +57,12 @@ OPENROUTER_API_KEY=<from https://openrouter.ai/keys>
 ```bash
 docker compose up -d
 ```
+
+Open **http://127.0.0.1:4310** and sign in with the token from
+`docker compose logs dashboard` (or your `DASHBOARD_TOKEN`). Select the
+configured workspace, choose **Activate workspace**, and set a ceiling from
+**Team & budgets**. Create tickets, manage approvals and follow agent activity
+from the [owner dashboard](guides/dashboard.md).
 
 `migrate` applies the schema and exits. `worker`, `llm-proxy`, `publisher`,
 `scheduler` and `notifier` stay up. In production, run commands with

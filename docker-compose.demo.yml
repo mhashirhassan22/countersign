@@ -24,3 +24,17 @@ services:
     depends_on:
       postgres:
         condition: service_healthy
+
+  dashboard:
+    build: .
+    image: countersign:latest
+    command: ['countersign', 'demo', '--dashboard']
+    environment:
+      PGHOST: postgres
+      PGUSER: postgres
+      DASHBOARD_HOST: 0.0.0.0
+    ports:
+      - '127.0.0.1:${DASHBOARD_PORT:-4310}:4310'
+    depends_on:
+      postgres:
+        condition: service_healthy

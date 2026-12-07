@@ -37,6 +37,7 @@ export interface DemoOptions {
   databaseUrl: string;
   /** Keep the demo database afterwards (its URL is printed) instead of dropping it. */
   keep?: boolean;
+  dashboard?: boolean;
   write?: (s: string) => void;
 }
 
@@ -158,8 +159,30 @@ export async function runDemo(o: DemoOptions): Promise<{ database: string; kept:
       await ceilingSet(deps, { business: BUSINESS, agent, usd: 10 });
 
     await chapterReddit(ctx);
-    await chapterGate(ctx);
+    await chapterGate(ctx, Boolean(o.dashboard));
     await chapterCost(ctx);
+    if (o.dashboard) {
+      const { buildPublisher } = await import('../publisher/service.js');
+      const { startDashboard } = await import('../dashboard/server.js');
+      const publisher = buildPublisher(pub);
+      try {
+        const publisherUrl = await publisher.listen({ host: '127.0.0.1', port: 0 });
+        await startDashboard(
+          { ...base, githost, dataDir, close: async () => {} },
+          {
+            PATH: process.env.PATH,
+            LANG: process.env.LANG,
+            HOME: configDir,
+            DATABASE_URL: dbUrl,
+            PUBLISHER_URL: publisherUrl,
+            LLM_PROXY_URL:
+              'http://127.0.0.1:' + String((proxy.server.address() as AddressInfo).port),
+          },
+        );
+      } finally {
+        await publisher.close();
+      }
+    }
     outro(say, o.keep ? dbUrl : null);
   } finally {
     log.level = quiet;
@@ -383,7 +406,7 @@ async function chapterReddit(x: Ctx): Promise<void> {
   );
 }
 
-async function chapterGate(x: Ctx): Promise<void> {
+async function chapterGate(x: Ctx, interactive: boolean): Promise<void> {
   const { say, db, pub, fake, deps } = x;
   say.chapter(
     2,
@@ -474,6 +497,10 @@ async function chapterGate(x: Ctx): Promise<void> {
   say.message(
     `Approval ${String(approval.id).slice(0, 8)}: ${approval.summary}\n/approve ${String(approval.id).slice(0, 8)}  or  /deny ${String(approval.id).slice(0, 8)}`,
   );
+  if (interactive) {
+    say.note('Open Approvals in the dashboard to decide this request.');
+    return;
+  }
   say.step(`You reply /approve ${String(approval.id).slice(0, 8)}`);
   const d = await decideApproval(pub, approval.id, 'approved');
   say.ok(`${d.decision}: PR #${pr2.pr.number} merged, an L4 review records that you approved it`);

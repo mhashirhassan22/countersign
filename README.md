@@ -21,7 +21,7 @@
 </p>
 
 <p align="center">
-  <img alt="countersign demo: a rejected draft is rewritten, a merge is refused without review records, and a spend ceiling refuses the next call" src="docs/public/demo.gif" width="800">
+  <img alt="Countersign owner dashboard showing a pending migration approval, team spending and recent agent activity" src="docs/public/dashboard.png" width="960">
 </p>
 
 <p align="center">
@@ -111,8 +111,15 @@ No API keys, nothing leaves your machine:
 ```bash
 git clone https://github.com/mhashirhassan22/countersign.git
 cd countersign
-docker compose -f docker-compose.demo.yml run --rm demo
+docker compose -f docker-compose.demo.yml up --build dashboard
 ```
+
+Open **http://127.0.0.1:4310** with the temporary owner token printed at
+startup. Explore real tickets, reviews, spending and a pending decision in
+the disposable demo workspace. The model gateway and publisher use local
+test services. Press Ctrl+C to end the demo. For the terminal walkthrough,
+run `docker compose -f docker-compose.demo.yml run --rm demo`.
+
 
 Or with Node.js 22 and a local Postgres:
 `pnpm install && DATABASE_URL=postgres://… pnpm countersign demo`.
@@ -122,14 +129,16 @@ Or with Node.js 22 and a local Postgres:
 ```bash
 cp .env.example .env    # set POSTGRES_PASSWORD and OPENROUTER_API_KEY
 docker compose up -d
-docker compose run --rm worker countersign business create --slug demo
-docker compose run --rm worker countersign ceiling set --business demo --all-levels --usd 20
+docker compose logs dashboard    # temporary owner token if DASHBOARD_TOKEN is empty
 ```
 
-Then give an agent work: paste a Reddit thread for the Growth agent, or a ticket
-for the Engineer. Telegram, GitHub, email, Cloudflare and Paperclip are each
-switched on by adding their keys. See
-[Getting started](docs/getting-started.md).
+Open **http://127.0.0.1:4310**, sign in with the owner token, and activate your
+workspace. Open **Team & budgets → Set budget** to give the business, teams,
+and agents a monthly ceiling. Use **New ticket** to assign work or
+**Operations → Submit Reddit thread** to give the Growth agent a thread.
+Approvals, incidents, spend, and the team's recent activity are on the overview.
+
+[Owner dashboard guide](docs/guides/dashboard.md) · [Getting started](docs/getting-started.md)
 
 ## What is included
 
@@ -143,7 +152,7 @@ switched on by adding their keys. See
 | **Fan-out**         | Bulk work handed to cheap single-shot workers with a pilot and a sampled review                           |
 | **Warehouse**       | Tested utilities agents must search before writing new scripts, with a contribution gate and a dependency allowlist |
 | **Cost and demand** | Per-call ledger, P&L by week, UTM-attributed signups from a waitlist page on Cloudflare                   |
-| **Operations**      | Docker Compose, Postgres, nightly backups to R2 with monthly restore tests, Telegram or CLI for everything |
+| **Operations**      | Docker Compose, Postgres, nightly backups to R2 with monthly restore tests, owner dashboard, Telegram and CLI controls |
 
 Tickets live in the built-in control plane, or in
 [Paperclip](docs/guides/paperclip.md) if you want its board and UI.

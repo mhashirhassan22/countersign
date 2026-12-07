@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#16392f" />
+    <title>Countersign • Operations</title>
+    <link rel="stylesheet" href="/app.css" />
+    <script type="module" src="/app.js"></script>
+  </head>
+  <body>
+    <a class="skip" href="#content">Skip to content</a>
+    <section id="login" class="login">
+      <div class="loginCard">
+        <div class="brand"><b class="mark">C</b> Countersign</div>
+        <h1>Owner sign-in</h1>
+        <p>Enter the owner token for this dashboard.</p>
+        <form id="loginForm">
+          <label
+            >Owner token<input
+              id="token"
+              name="token"
+              type="password"
+              autocomplete="current-password"
+              required /></label
+          ><button class="primary">Open dashboard</button>
+        </form>
+        <p id="loginError" role="alert"></p>
+        <small>For a temporary token, check the dashboard service logs.</small>
+      </div>
+    </section>
+    <div id="shell" hidden>
+      <aside>
+        <div class="brand"><b class="mark">C</b> Countersign</div>
+        <label class="wsLabel" for="workspace">Workspace</label
+        ><select id="workspace"></select>
+        <nav id="nav" aria-label="Main navigation"></nav>
+        <button id="signout" class="signout">Sign out</button>
+      </aside>
+      <div class="main">
+        <header>
+          <div>
+            <button id="menu" aria-label="Toggle navigation" aria-expanded="false">☰</button
+            ><span id="crumb"></span>
+          </div>
+          <button id="refresh">↻ Refresh</button>
+        </header>
+        <main tabindex="-1" id="content"></main>
+      </div>
+    </div>
+    <dialog id="drawer" aria-labelledby="drawerTitle">
+      <div class="dialogHead">
+        <h2 id="drawerTitle"></h2>
+        <button id="closeDialog" aria-label="Close dialog">×</button>
+      </div>
+      <div id="detail"></div>
+    </dialog>
+    <div id="message" role="status" aria-live="polite"></div>
+  </body>
+</html>
