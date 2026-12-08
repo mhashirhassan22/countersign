@@ -1,0 +1,25 @@
+name: Wire this into my agents
+description: Request a Countersign integration for agents you already run. Keep emails and credentials out of this public issue.
+title: '[Integration] '
+body:
+  - type: input
+    id: stack
+    attributes:
+      label: What runs your agents today?
+      placeholder: 'For example, a custom Python worker, CrewAI, or Claude Code'
+    validations:
+      required: true
+  - type: textarea
+    id: workflow
+    attributes:
+      label: What do your agents do today?
+      description: Walk us through one real task and the tools your agents use.
+    validations:
+      required: true
+  - type: textarea
+    id: handoff
+    attributes:
+      label: Where should Countersign step in?
+      placeholder: 'For example, let our growth agent draft a campaign, then ask us to approve the audience and budget before it sends.'
+    validations:
+      required: true
