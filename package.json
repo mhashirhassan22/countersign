@@ -47,7 +47,7 @@
     "countersign": "tsx src/cli/index.ts"
   },
   "dependencies": {
-    "@aws-sdk/client-s3": "3.1179.0",
+    "@aws-sdk/client-s3": "3.1185.0",
     "@modelcontextprotocol/sdk": "1.32.2",
     "ajv": "8.20.0",
     "commander": "15.1.0",
