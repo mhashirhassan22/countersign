@@ -6,7 +6,7 @@
   ad dollar is reviewed, gated and cost-capped before it happens.
 </p>
 
-Want Countersign wired into the agents you already run? [Join the email waitlist](https://countersign-integrations.comfortingdecor9.chatgpt.site/), [request an integration](https://github.com/mhashirhassan22/countersign/issues/new?template=wire-into-my-agents.yml), or [browse public requests](https://github.com/mhashirhassan22/countersign/issues?q=is%3Aissue%20in%3Atitle%20%22%5BIntegration%5D%22).
+Want Countersign wired into the agents you already run? [Join the waitlist](https://github.com/mhashirhassan22/countersign/issues/new?template=integration-waitlist.yml), [request an integration](https://github.com/mhashirhassan22/countersign/issues/new?template=wire-into-my-agents.yml), or [browse public requests](https://github.com/mhashirhassan22/countersign/issues?q=is%3Aissue%20in%3Atitle%20%22%5BIntegration%5D%22).
 
 <p align="center">
   <a href="https://github.com/mhashirhassan22/countersign/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/mhashirhassan22/countersign/actions/workflows/ci.yml/badge.svg"></a>

@@ -1,0 +1,18 @@
+name: Join the integration waitlist
+description: Tell us which agents you want to connect to Countersign.
+title: '[Integration] Waitlist signup'
+body:
+  - type: input
+    id: agents
+    attributes:
+      label: Which agents do you use?
+      placeholder: e.g. a Python research agent and a growth agent in n8n
+    validations:
+      required: true
+  - type: input
+    id: email
+    attributes:
+      label: Email (optional, public)
+      description: For integration updates. Leave blank to use your GitHub handle.
+    validations:
+      required: false
